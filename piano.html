@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Піаніно 🎹</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;}
+  html,body{height:100%;}
+  body{
+    margin:0; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#3a2e2e;
+    background:linear-gradient(160deg,#fff7e6,#ffe8f0);
+    display:-webkit-flex; display:flex;
+    -webkit-flex-direction:column; flex-direction:column;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  #top{
+    display:-webkit-flex; display:flex;
+    -webkit-align-items:center; align-items:center;
+    -webkit-justify-content:space-between; justify-content:space-between;
+    padding:14px 20px 10px;
+  }
+  #title{font-size:30px; font-weight:700; letter-spacing:-.01em;}
+  #songBtn{
+    border:none; cursor:pointer; outline:none;
+    background:#ff9f1c; color:#fff;
+    font-family:inherit; font-size:19px; font-weight:700;
+    padding:13px 24px; border-radius:999px;
+  }
+  #songBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
+  #songBtn.playing{background:#ff5d8f;}
+  #keys{
+    position:relative; -webkit-flex:1; flex:1;
+    margin:0 14px 16px;
+    display:-webkit-flex; display:flex;
+  }
+  .white{
+    position:relative; -webkit-flex:1; flex:1;
+    background:#ffffff; border:1px solid #ead9c8; border-radius:0 0 18px 18px;
+    margin-right:4px; cursor:pointer; touch-action:none;
+  }
+  .white:last-child{margin-right:0;}
+  .white .dot{
+    position:absolute; left:50%; bottom:64px;
+    width:34px; height:34px; margin-left:-17px; border-radius:50%;
+  }
+  .white .name{
+    position:absolute; left:0; right:0; bottom:18px;
+    text-align:center; font-size:21px; font-weight:700; color:#8a7a72;
+  }
+  .white.on{background:#fff1d6;}
+  .black{
+    position:absolute; top:0; z-index:2;
+    width:7.2%; height:56%;
+    background:#33302e; border-radius:0 0 12px 12px;
+    cursor:pointer; touch-action:none;
+  }
+  .black.on{background:#ff5d8f;}
+</style>
+</head>
+<body>
+  <div id="top">
+    <div id="title">Піаніно 🎹</div>
+    <button id="songBtn" type="button">▶ Пісенька</button>
+  </div>
+  <div id="keys"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WHITE = [
+    {id:"C4", name:"До",   freq:261.63, color:"#ff5d8f"},
+    {id:"D4", name:"Ре",   freq:293.66, color:"#ff9f1c"},
+    {id:"E4", name:"Мі",   freq:329.63, color:"#ffd166"},
+    {id:"F4", name:"Фа",   freq:349.23, color:"#2ec4b6"},
+    {id:"G4", name:"Соль", freq:392.00, color:"#4cc9f0"},
+    {id:"A4", name:"Ля",   freq:440.00, color:"#7b7fd4"},
+    {id:"B4", name:"Сі",   freq:493.88, color:"#b388eb"},
+    {id:"C5", name:"До",   freq:523.25, color:"#ff5d8f"}
+  ];
+  /* black keys sit after white-key index `after` */
+  var BLACK = [
+    {id:"Cs4", freq:277.18, after:0},
+    {id:"Ds4", freq:311.13, after:1},
+    {id:"Fs4", freq:369.99, after:3},
+    {id:"Gs4", freq:415.30, after:4},
+    {id:"As4", freq:466.16, after:5}
+  ];
+  /* Twinkle Twinkle Little Star, in white-key ids */
+  var SONG = ["C4","C4","G4","G4","A4","A4","G4",
+              "F4","F4","E4","E4","D4","D4","C4"];
+
+  var keysEl = document.getElementById("keys");
+  var songBtn = document.getElementById("songBtn");
+  var byId = {};
+  var audio = null;
+
+  function ensureAudio(){
+    if (!audio){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audio = new AC();
+    }
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+
+  function play(freq){
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    gain.connect(ctx.destination);
+
+    var osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    osc.connect(gain);
+    osc.start(t);
+    osc.stop(t + 1.45);
+
+    var harm = ctx.createOscillator();
+    harm.type = "sine";
+    harm.frequency.setValueAtTime(freq * 2, t);
+    var harmGain = ctx.createGain();
+    harmGain.gain.setValueAtTime(0.12, t);
+    harmGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    harm.connect(harmGain);
+    harmGain.connect(ctx.destination);
+    harm.start(t);
+    harm.stop(t + 0.65);
+  }
+
+  function press(note, el){
+    play(note.freq);
+    el.className += " on";
+    setTimeout(function(){
+      el.className = el.className.replace(" on", "");
+    }, 260);
+  }
+
+  function bind(el, note){
+    function down(e){
+      if (e.preventDefault) e.preventDefault();
+      press(note, el);
+    }
+    el.addEventListener("touchstart", down, false);
+    el.addEventListener("mousedown", down, false);
+  }
+
+  var i, el, dot, name;
+  for (i = 0; i < WHITE.length; i++){
+    el = document.createElement("div");
+    el.className = "white";
+    dot = document.createElement("div");
+    dot.className = "dot";
+    dot.style.background = WHITE[i].color;
+    name = document.createElement("div");
+    name.className = "name";
+    name.textContent = WHITE[i].name;
+    el.appendChild(dot);
+    el.appendChild(name);
+    keysEl.appendChild(el);
+    byId[WHITE[i].id] = {note:WHITE[i], el:el};
+    bind(el, WHITE[i]);
+  }
+  for (i = 0; i < BLACK.length; i++){
+    el = document.createElement("div");
+    el.className = "black";
+    /* centre the black key on the seam after white key `after` */
+    el.style.left = ((BLACK[i].after + 1) * 12.5 - 3.6) + "%";
+    keysEl.appendChild(el);
+    byId[BLACK[i].id] = {note:BLACK[i], el:el};
+    bind(el, BLACK[i]);
+  }
+
+  var songTimer = null;
+  function stopSong(){
+    if (songTimer) clearTimeout(songTimer);
+    songTimer = null;
+    songBtn.className = "";
+    songBtn.textContent = "▶ Пісенька";
+  }
+  songBtn.addEventListener("click", function(){
+    if (songTimer){ stopSong(); return; }
+    ensureAudio();
+    songBtn.className = "playing";
+    songBtn.textContent = "■ Стоп";
+    var step = 0;
+    function next(){
+      if (step >= SONG.length){ stopSong(); return; }
+      var item = byId[SONG[step]];
+      if (item) press(item.note, item.el);
+      step++;
+      /* longer pause at the end of each phrase */
+      var wait = (step === 7 || step === SONG.length) ? 900 : 480;
+      songTimer = setTimeout(next, wait);
+    }
+    next();
+  }, false);
+})();
+</script>
+</body>
+</html>
