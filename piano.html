@@ -30,6 +30,15 @@
     padding:13px 24px; border-radius:999px;
   }
   #songBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
+  #topBtns{display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;}
+  #backBtn{
+    border:none; cursor:pointer; outline:none;
+    background:#fff; color:#3a2e2e;
+    font-family:inherit; font-size:19px; font-weight:700;
+    padding:13px 22px; border-radius:999px; margin-right:12px;
+    box-shadow:0 2px 10px rgba(58,46,46,.12);
+  }
+  #backBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
   #songBtn.playing{background:#ff5d8f;}
   #keys{
     position:relative; -webkit-flex:1; flex:1;
@@ -63,7 +72,10 @@
 <body>
   <div id="top">
     <div id="title">Піаніно 🎹</div>
-    <button id="songBtn" type="button">▶ Пісенька</button>
+    <div id="topBtns">
+      <button id="backBtn" type="button" onclick="location.href='index.html'">← Назад</button>
+      <button id="songBtn" type="button">▶ Пісенька</button>
+    </div>
   </div>
   <div id="keys"></div>
 
