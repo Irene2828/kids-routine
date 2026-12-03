@@ -43,6 +43,11 @@
   #keys{
     position:relative; -webkit-flex:1; flex:1;
     margin:0 14px 16px;
+    overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+  }
+  #keysInner{
+    position:relative; height:100%; width:300%;
     display:-webkit-flex; display:flex;
   }
   .white{
@@ -77,35 +82,36 @@
       <button id="songBtn" type="button">▶ Пісенька</button>
     </div>
   </div>
-  <div id="keys"></div>
+  <div id="keys"><div id="keysInner"></div></div>
 
 <script>
 (function(){
   "use strict";
 
-  var WHITE = [
-    {id:"C4", name:"До",   freq:261.63, color:"#ff5d8f"},
-    {id:"D4", name:"Ре",   freq:293.66, color:"#ff9f1c"},
-    {id:"E4", name:"Мі",   freq:329.63, color:"#ffd166"},
-    {id:"F4", name:"Фа",   freq:349.23, color:"#2ec4b6"},
-    {id:"G4", name:"Соль", freq:392.00, color:"#4cc9f0"},
-    {id:"A4", name:"Ля",   freq:440.00, color:"#7b7fd4"},
-    {id:"B4", name:"Сі",   freq:493.88, color:"#b388eb"},
-    {id:"C5", name:"До",   freq:523.25, color:"#ff5d8f"}
-  ];
-  /* black keys sit after white-key index `after` */
-  var BLACK = [
-    {id:"Cs4", freq:277.18, after:0},
-    {id:"Ds4", freq:311.13, after:1},
-    {id:"Fs4", freq:369.99, after:3},
-    {id:"Gs4", freq:415.30, after:4},
-    {id:"As4", freq:466.16, after:5}
-  ];
+  /* three octaves + top Do, like a real piano you can scroll sideways */
+  var NAMES = ["До","Ре","Мі","Фа","Соль","Ля","Сі"];
+  var LETTERS = ["C","D","E","F","G","A","B"];
+  var COLORS = ["#ff5d8f","#ff9f1c","#ffd166","#2ec4b6","#4cc9f0","#7b7fd4","#b388eb"];
+  var SEMI = [0,2,4,5,7,9,11];
+  var WHITE = [], BLACK = [];
+  function freq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+  var oct, n, midi;
+  for (oct = 3; oct <= 5; oct++){
+    for (n = 0; n < 7; n++){
+      midi = 12 * (oct + 1) + SEMI[n];
+      WHITE.push({id:LETTERS[n]+oct, name:NAMES[n], freq:freq(midi), color:COLORS[n]});
+      if (n !== 2 && n !== 6){
+        BLACK.push({id:LETTERS[n]+"s"+oct, freq:freq(midi+1), after:WHITE.length-1});
+      }
+    }
+  }
+  WHITE.push({id:"C6", name:"До", freq:freq(84), color:COLORS[0]});
   /* Twinkle Twinkle Little Star, in white-key ids */
   var SONG = ["C4","C4","G4","G4","A4","A4","G4",
               "F4","F4","E4","E4","D4","D4","C4"];
 
   var keysEl = document.getElementById("keys");
+  var innerEl = document.getElementById("keysInner");
   var songBtn = document.getElementById("songBtn");
   var byId = {};
   var audio = null;
@@ -129,14 +135,12 @@
     gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
     gain.connect(ctx.destination);
-
     var osc = ctx.createOscillator();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, t);
     osc.connect(gain);
     osc.start(t);
     osc.stop(t + 1.45);
-
     var harm = ctx.createOscillator();
     harm.type = "sine";
     harm.frequency.setValueAtTime(freq * 2, t);
@@ -158,15 +162,27 @@
   }
 
   function bind(el, note){
-    function down(e){
+    var startX = 0, startY = 0;
+    el.addEventListener("touchstart", function(e){
+      var t = e.touches[0];
+      startX = t.clientX; startY = t.clientY;
+    }, false);
+    el.addEventListener("touchend", function(e){
+      var t = e.changedTouches[0];
+      /* a tap plays; a sideways swipe scrolls the keyboard instead */
+      if (Math.abs(t.clientX - startX) < 12 && Math.abs(t.clientY - startY) < 12){
+        if (e.preventDefault) e.preventDefault();
+        press(note, el);
+      }
+    }, false);
+    el.addEventListener("mousedown", function(e){
       if (e.preventDefault) e.preventDefault();
       press(note, el);
-    }
-    el.addEventListener("touchstart", down, false);
-    el.addEventListener("mousedown", down, false);
+    }, false);
   }
 
   var i, el, dot, name;
+  var whiteW = 100 / WHITE.length;
   for (i = 0; i < WHITE.length; i++){
     el = document.createElement("div");
     el.className = "white";
@@ -178,19 +194,23 @@
     name.textContent = WHITE[i].name;
     el.appendChild(dot);
     el.appendChild(name);
-    keysEl.appendChild(el);
+    innerEl.appendChild(el);
     byId[WHITE[i].id] = {note:WHITE[i], el:el};
     bind(el, WHITE[i]);
   }
   for (i = 0; i < BLACK.length; i++){
     el = document.createElement("div");
     el.className = "black";
-    /* centre the black key on the seam after white key `after` */
-    el.style.left = ((BLACK[i].after + 1) * 12.5 - 3.6) + "%";
-    keysEl.appendChild(el);
+    el.style.width = (whiteW * 0.58) + "%";
+    el.style.left = ((BLACK[i].after + 1) * whiteW - whiteW * 0.29) + "%";
+    innerEl.appendChild(el);
     byId[BLACK[i].id] = {note:BLACK[i], el:el};
     bind(el, BLACK[i]);
   }
+  /* start scrolled to the middle octave */
+  setTimeout(function(){
+    keysEl.scrollLeft = (keysEl.scrollWidth - keysEl.clientWidth) / 2;
+  }, 50);
 
   var songTimer = null;
   function stopSong(){
