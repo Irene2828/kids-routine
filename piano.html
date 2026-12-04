@@ -25,7 +25,7 @@
     padding:14px 20px 10px;
   }
   #title{font-size:30px; font-weight:700; letter-spacing:-.01em; color:#fff; text-shadow:0 1px 12px rgba(0,0,0,.5);}
-  #songBtn{
+  #toneBtn,#recBtn,#playBtn,#songBtn{margin-left:10px;
     border:1px solid rgba(255,255,255,.16); cursor:pointer; outline:none;
     background:rgba(20,20,22,.45); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     box-shadow:0 4px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
@@ -33,7 +33,7 @@
     font-family:inherit; font-size:19px; font-weight:700;
     padding:13px 24px; border-radius:999px;
   }
-  #songBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
+  #toneBtn:active,#recBtn:active,#playBtn:active,#songBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
   #topBtns{display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;}
   #backBtn{
     border:1px solid rgba(255,255,255,.16); cursor:pointer; outline:none;
@@ -44,7 +44,7 @@
     box-shadow:0 4px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
   }
   #backBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
-  #songBtn.playing{background:#ff5d8f;}
+  #songBtn.playing{background:#ff5d8f;} #recBtn.rec{background:#ff3b30;}
   #keys{
     position:relative; -webkit-flex:1; flex:1;
     margin:0 14px 16px;
@@ -84,6 +84,9 @@
     <div id="title">Піаніно 🎹</div>
     <div id="topBtns">
       <button id="backBtn" type="button" onclick="location.href='index.html'">← Назад</button>
+      <button id="toneBtn" type="button">🎹 Піано</button>
+      <button id="recBtn" type="button">● Запис</button>
+      <button id="playBtn" type="button">▶ Моя</button>
       <button id="songBtn" type="button">▶ Пісенька</button>
     </div>
   </div>
@@ -131,24 +134,27 @@
     return audio;
   }
 
+  var TONES=[{name:"🎹 Піано",type:"triangle",decay:1.4,vol:0.5},{name:"🎵 Орган",type:"sine",decay:2.2,vol:0.45},{name:"🔔 Дзвіночки",type:"sine",decay:2.8,vol:0.4,harm:3},{name:"🪵 Ксилофон",type:"square",decay:0.5,vol:0.18},{name:"🎛 Синтезатор",type:"sawtooth",decay:1.0,vol:0.22}];
+  var toneIdx=0;
   function play(freq){
     var ctx = ensureAudio();
     if (!ctx) return;
+    var tone=TONES[toneIdx];
     var t = ctx.currentTime;
     var gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    gain.gain.exponentialRampToValueAtTime(tone.vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + tone.decay);
     gain.connect(ctx.destination);
     var osc = ctx.createOscillator();
-    osc.type = "triangle";
+    osc.type = tone.type;
     osc.frequency.setValueAtTime(freq, t);
     osc.connect(gain);
     osc.start(t);
-    osc.stop(t + 1.45);
+    osc.stop(t + tone.decay + 0.05);
     var harm = ctx.createOscillator();
     harm.type = "sine";
-    harm.frequency.setValueAtTime(freq * 2, t);
+    harm.frequency.setValueAtTime(freq * (tone.harm||2), t);
     var harmGain = ctx.createGain();
     harmGain.gain.setValueAtTime(0.12, t);
     harmGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
@@ -158,8 +164,10 @@
     harm.stop(t + 0.65);
   }
 
+  var recording=false, recStart=0, melody=[];
   function press(note, el){
     play(note.freq);
+    if(recording) melody.push({id:note.id,at:Date.now()-recStart});
     el.className += " on";
     setTimeout(function(){
       el.className = el.className.replace(" on", "");
@@ -217,6 +225,10 @@
     keysEl.scrollLeft = (keysEl.scrollWidth - keysEl.clientWidth) / 2;
   }, 50);
 
+  var toneBtn=document.getElementById("toneBtn"), recBtn=document.getElementById("recBtn"), playBtn=document.getElementById("playBtn");
+  toneBtn.addEventListener("click",function(){toneIdx=(toneIdx+1)%TONES.length;toneBtn.textContent=TONES[toneIdx].name;ensureAudio();play(523.25);},false);
+  recBtn.addEventListener("click",function(){recording=!recording;if(recording){melody=[];recStart=Date.now();recBtn.className="rec";recBtn.textContent="■ Стоп";}else{recBtn.className="";recBtn.textContent="● Запис";}},false);
+  playBtn.addEventListener("click",function(){if(!melody.length)return;ensureAudio();for(var j=0;j<melody.length;j++){(function(m){setTimeout(function(){var it=byId[m.id];if(it)press(it.note,it.el);},m.at);})(melody[j]);}},false);
   var songTimer = null;
   function stopSong(){
     if (songTimer) clearTimeout(songTimer);
