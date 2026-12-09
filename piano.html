@@ -22,29 +22,41 @@
     display:-webkit-flex; display:flex;
     -webkit-align-items:center; align-items:center;
     -webkit-justify-content:space-between; justify-content:space-between;
-    padding:14px 20px 10px;
+    padding:12px 18px 6px;
   }
-  #title{font-size:30px; font-weight:700; letter-spacing:-.01em; color:#fff; text-shadow:0 1px 12px rgba(0,0,0,.5);}
-  #toneBtn,#recBtn,#playBtn,#songBtn{margin-left:10px;
+  #title{font-size:28px; font-weight:700; letter-spacing:-.01em; color:#fff; text-shadow:0 1px 12px rgba(0,0,0,.5);}
+  .glass{
     border:1px solid rgba(255,255,255,.16); cursor:pointer; outline:none;
     background:rgba(20,20,22,.45); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     box-shadow:0 4px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
-    color:#fff;
-    font-family:inherit; font-size:19px; font-weight:700;
-    padding:13px 24px; border-radius:999px;
+    color:#fff; font-family:inherit; font-weight:700; border-radius:999px; white-space:nowrap;
   }
-  #toneBtn:active,#recBtn:active,#playBtn:active,#songBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
-  #topBtns{display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;}
-  #backBtn{
-    border:1px solid rgba(255,255,255,.16); cursor:pointer; outline:none;
-    background:rgba(20,20,22,.45); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-    color:#fff;
-    font-family:inherit; font-size:19px; font-weight:700;
-    padding:13px 22px; border-radius:999px; margin-right:12px;
-    box-shadow:0 4px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
+  .glass:active{-webkit-transform:scale(.95); transform:scale(.95);}
+  #backBtn{font-size:18px; padding:12px 20px; margin-right:10px;}
+  #songBtn{font-size:18px; padding:12px 22px;}
+  #songBtn.open{background:#ff5d8f;}
+  #leftTop{display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;}
+  /* one slim row: instruments + record/play */
+  #instRow{
+    display:-webkit-flex; display:flex; -webkit-justify-content:center; justify-content:center;
+    -webkit-align-items:center; align-items:center;
+    padding:4px 12px 10px;
   }
-  #backBtn:active{-webkit-transform:scale(.95); transform:scale(.95);}
-  #songBtn.playing{background:#ff5d8f;} #recBtn.rec{background:#ff3b30;}
+  .chip{font-size:16px; padding:9px 16px; margin:0 4px; opacity:.82;}
+  .chip.sel{background:#fff; color:#262033; opacity:1;}
+  .mini{font-size:15px; padding:9px 13px; margin:0 4px; opacity:.82;}
+  #recBtn.rec{background:#ff3b30; opacity:1;}
+  /* song / learn bar, hidden until Пісенька */
+  #songBar{
+    display:none; -webkit-justify-content:center; justify-content:center;
+    -webkit-align-items:center; align-items:center;
+    padding:2px 12px 10px;
+  }
+  #songBar.show{display:-webkit-flex; display:flex;}
+  .songChip{font-size:17px; padding:11px 18px; margin:0 5px;}
+  .songChip.sel{background:#ffd166; color:#262033;}
+  #stars{font-size:17px; letter-spacing:2px; margin:0 10px; color:#ffd166; text-shadow:0 1px 8px rgba(0,0,0,.6); white-space:nowrap;}
+  #listenBtn,#closeLearn{font-size:16px; padding:10px 16px; margin:0 4px;}
   #keys{
     position:relative; -webkit-flex:1; flex:1;
     margin:0 14px 16px;
@@ -77,26 +89,53 @@
     cursor:pointer; touch-action:none;
   }
   .black.on{background:#ff5d8f;}
+  /* learn mode: next key glows */
+  .white.next{background:#ffe9a8; box-shadow:inset 0 0 0 4px #ffb703, 0 0 26px rgba(255,183,3,.85); z-index:1;}
+  .white.next .dot{-webkit-animation:pulse .8s ease-in-out infinite alternate; animation:pulse .8s ease-in-out infinite alternate;}
+  @-webkit-keyframes pulse{from{-webkit-transform:scale(1);}to{-webkit-transform:scale(1.45);}}
+  @keyframes pulse{from{transform:scale(1);}to{transform:scale(1.45);}}
+  /* gentle celebration */
+  #celebrate{
+    display:none; position:absolute; left:0; right:0; top:26%;
+    text-align:center; z-index:5; pointer-events:none;
+  }
+  #celebrate.show{display:block;}
+  #celebrate .big{font-size:64px; letter-spacing:10px;
+    -webkit-animation:pop .6s ease-out; animation:pop .6s ease-out;}
+  #celebrate .word{font-size:34px; font-weight:800; text-shadow:0 2px 16px rgba(0,0,0,.65); margin:6px 0 16px;}
+  #celebrate button{pointer-events:auto; font-size:19px; padding:13px 26px; margin:0 6px;}
+  @-webkit-keyframes pop{from{-webkit-transform:scale(.4); opacity:0;}to{-webkit-transform:scale(1); opacity:1;}}
+  @keyframes pop{from{transform:scale(.4); opacity:0;}to{transform:scale(1); opacity:1;}}
+  @media (max-width:700px){
+    #title{display:none;}
+    .chip{font-size:14px; padding:8px 11px; margin:0 2px;}
+    .songChip{font-size:15px; padding:10px 12px; margin:0 3px;}
+    #stars{display:none;}
+  }
 </style>
 </head>
 <body>
   <div id="top">
-    <div id="title">Піаніно 🎹</div>
-    <div id="topBtns">
-      <button id="backBtn" type="button" onclick="location.href='index.html'">← Назад</button>
-      <button id="toneBtn" type="button">🎹 Піано</button>
-      <button id="recBtn" type="button">● Запис</button>
-      <button id="playBtn" type="button">▶ Моя</button>
-      <button id="songBtn" type="button">▶ Пісенька</button>
+    <div id="leftTop">
+      <button id="backBtn" class="glass" type="button" onclick="location.href='index.html'">← Назад</button>
+      <div id="title">Піаніно 🎹</div>
     </div>
+    <button id="songBtn" class="glass" type="button">🎵 Пісенька</button>
   </div>
+  <div id="instRow"></div>
+  <div id="songBar"></div>
   <div id="keys"><div id="keysInner"></div></div>
+  <div id="celebrate">
+    <div class="big">⭐⭐⭐</div>
+    <div class="word">Молодець! 🎉</div>
+    <button id="againBtn" class="glass" type="button">↻ Ще раз</button>
+    <button id="doneBtn" class="glass" type="button">✓ Готово</button>
+  </div>
 
 <script>
 (function(){
   "use strict";
 
-  /* three octaves + top Do, like a real piano you can scroll sideways */
   var NAMES = ["До","Ре","Мі","Фа","Соль","Ля","Сі"];
   var LETTERS = ["C","D","E","F","G","A","B"];
   var COLORS = ["#ff5d8f","#ff9f1c","#ffd166","#2ec4b6","#4cc9f0","#7b7fd4","#b388eb"];
@@ -114,84 +153,330 @@
     }
   }
   WHITE.push({id:"C6", name:"До", freq:freq(84), color:COLORS[0]});
-  /* Twinkle Twinkle Little Star, in white-key ids */
-  var SONG = ["C4","C4","G4","G4","A4","A4","G4",
-              "F4","F4","E4","E4","D4","D4","C4"];
+
+  var SONGS = [
+    {label:"⭐ Зірочка", notes:["C4","C4","G4","G4","A4","A4","G4","F4","F4","E4","E4","D4","D4","C4"]},
+    {label:"🐑 Ягня", notes:["E4","D4","C4","D4","E4","E4","E4","D4","D4","D4","E4","G4","G4"]},
+    {label:"🍞 Булочки", notes:["E4","D4","C4","E4","D4","C4","C4","C4","C4","C4","D4","D4","D4","D4","E4","D4","C4"]},
+    {label:"🎼 Ода радості", notes:["E4","E4","F4","G4","G4","F4","E4","D4","C4","C4","D4","E4","E4","D4","D4"]}
+  ];
 
   var keysEl = document.getElementById("keys");
   var innerEl = document.getElementById("keysInner");
   var songBtn = document.getElementById("songBtn");
+  var instRow = document.getElementById("instRow");
+  var songBar = document.getElementById("songBar");
+  var celebrate = document.getElementById("celebrate");
   var byId = {};
-  var audio = null;
+  var audio = null, master = null, noiseBuf = null;
 
   function ensureAudio(){
     if (!audio){
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       audio = new AC();
+      master = audio.createGain();
+      master.gain.value = 0.9;
+      var comp = null;
+      if (audio.createDynamicsCompressor){
+        comp = audio.createDynamicsCompressor();
+        master.connect(comp);
+        comp.connect(audio.destination);
+      } else {
+        master.connect(audio.destination);
+      }
+      var len = audio.sampleRate * 2;
+      noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+      var d = noiseBuf.getChannelData(0), i;
+      for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     }
     if (audio.state === "suspended") audio.resume();
     return audio;
   }
 
-  var TONES=[{name:"🎹 Піано",type:"triangle",decay:1.4,vol:0.5},{name:"🎵 Орган",type:"sine",decay:2.2,vol:0.45},{name:"🔔 Дзвіночки",type:"sine",decay:2.8,vol:0.4,harm:3},{name:"🪵 Ксилофон",type:"square",decay:0.5,vol:0.18},{name:"🎛 Синтезатор",type:"sawtooth",decay:1.0,vol:0.22}];
-  var toneIdx=0;
-  function play(freq){
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var tone=TONES[toneIdx];
-    var t = ctx.currentTime;
-    var gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(tone.vol, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + tone.decay);
-    gain.connect(ctx.destination);
-    var osc = ctx.createOscillator();
-    osc.type = tone.type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.connect(gain);
-    osc.start(t);
-    osc.stop(t + tone.decay + 0.05);
-    var harm = ctx.createOscillator();
-    harm.type = "sine";
-    harm.frequency.setValueAtTime(freq * (tone.harm||2), t);
-    var harmGain = ctx.createGain();
-    harmGain.gain.setValueAtTime(0.12, t);
-    harmGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-    harm.connect(harmGain);
-    harmGain.connect(ctx.destination);
-    harm.start(t);
-    harm.stop(t + 0.65);
+  /* ---------- instruments (WebAudio synthesis, no files) ---------- */
+  var INSTRUMENTS = [
+    {id:"piano",    label:"🎹 Піано"},
+    {id:"recorder", label:"🎵 Сопілка"},
+    {id:"guitar",   label:"🎸 Гітара"},
+    {id:"xylo",     label:"🔔 Ксилофон"},
+    {id:"violin",   label:"🎻 Скрипка"}
+  ];
+  var instIdx = 0;
+  var ksCache = {};
+
+  function envGain(ctx, t, peak, attack, decayTo){
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + attack);
+    if (decayTo) g.gain.exponentialRampToValueAtTime(0.0001, t + decayTo);
+    g.connect(master);
+    return g;
+  }
+  function partial(ctx, t, f, type, peak, attack, decayTo, dest){
+    var o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + attack);
+    if (decayTo) g.gain.exponentialRampToValueAtTime(0.0001, t + decayTo);
+    o.connect(g); g.connect(dest || master);
+    o.start(t);
+    if (decayTo) o.stop(t + decayTo + 0.1);
+    return {osc:o, gain:g};
   }
 
-  var recording=false, recStart=0, melody=[];
-  function press(note, el){
-    play(note.freq);
-    if(recording) melody.push({id:note.id,at:Date.now()-recStart});
-    el.className += " on";
-    setTimeout(function(){
-      el.className = el.className.replace(" on", "");
-    }, 260);
+  /* returns a voice with stop() for sustained instruments, else null */
+  function startNote(f, vel){
+    var ctx = ensureAudio();
+    if (!ctx) return null;
+    var t = ctx.currentTime;
+    var inst = INSTRUMENTS[instIdx].id;
+    var i, parts, g, src, flt, lfo, lfoG;
+
+    if (inst === "piano"){
+      var dec = f < 300 ? 3.2 : (f < 600 ? 2.4 : 1.7);
+      parts = [[1,0.50],[2,0.22],[3,0.10],[4,0.045],[5,0.02]];
+      for (i = 0; i < parts.length; i++)
+        partial(ctx, t, f * parts[i][0], "sine", parts[i][1] * vel, 0.004, dec / (1 + i * 0.55));
+      /* hammer thump */
+      src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      flt = ctx.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = 900;
+      g = envGain(ctx, t, 0.05 * vel, 0.002, 0.05);
+      src.connect(flt); flt.connect(g); src.start(t); src.stop(t + 0.08);
+      return null;
+    }
+    if (inst === "xylo"){
+      partial(ctx, t, f, "sine", 0.5 * vel, 0.002, 1.1);
+      partial(ctx, t, f * 3.92, "sine", 0.16 * vel, 0.002, 0.35);
+      partial(ctx, t, f * 9.24, "sine", 0.05 * vel, 0.002, 0.12);
+      return null;
+    }
+    if (inst === "guitar"){
+      var key = Math.round(f);
+      if (!ksCache[key]){
+        var sr = ctx.sampleRate, N = Math.round(sr / f), dur = 2.2;
+        var buf = ctx.createBuffer(1, sr * dur, sr);
+        var out = buf.getChannelData(0), ring = [], j;
+        for (j = 0; j < N; j++) ring[j] = Math.random() * 2 - 1;
+        var idx = 0, prev = 0;
+        for (j = 0; j < out.length; j++){
+          var cur = ring[idx];
+          var nxt = 0.996 * 0.5 * (cur + prev);
+          ring[idx] = nxt; prev = cur; out[j] = cur;
+          idx = (idx + 1) % N;
+        }
+        ksCache[key] = buf;
+      }
+      src = ctx.createBufferSource(); src.buffer = ksCache[key];
+      flt = ctx.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = 3800;
+      g = envGain(ctx, t, 0.65 * vel, 0.003, 2.1);
+      src.connect(flt); flt.connect(g); src.start(t); src.stop(t + 2.2);
+      return null;
+    }
+    /* sustained: recorder / violin — stop() on release */
+    var out2 = ctx.createGain();
+    out2.gain.setValueAtTime(0.0001, t);
+    out2.connect(master);
+    var voices = [];
+    if (inst === "recorder"){
+      out2.gain.exponentialRampToValueAtTime(0.42 * vel, t + 0.07);
+      voices.push(partial(ctx, t, f, "sine", 1, 0.07, 0, out2));
+      voices.push(partial(ctx, t, f * 2, "sine", 0.12, 0.07, 0, out2));
+      voices.push(partial(ctx, t, f * 3, "sine", 0.03, 0.07, 0, out2));
+      /* breath */
+      src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      flt = ctx.createBiquadFilter(); flt.type = "bandpass";
+      flt.frequency.value = f * 2; flt.Q.value = 0.8;
+      var bg = ctx.createGain(); bg.gain.value = 0.035 * vel;
+      src.connect(flt); flt.connect(bg); bg.connect(master);
+      src.start(t);
+      voices.push({osc:src, gain:bg});
+      /* gentle vibrato after onset */
+      lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
+      lfoG = ctx.createGain();
+      lfoG.gain.setValueAtTime(0, t);
+      lfoG.gain.linearRampToValueAtTime(f * 0.006, t + 0.55);
+      lfo.connect(lfoG); lfoG.connect(voices[0].osc.frequency);
+      lfo.start(t);
+      voices.push({osc:lfo, gain:lfoG});
+    } else { /* violin */
+      out2.gain.exponentialRampToValueAtTime(0.30 * vel, t + 0.16);
+      flt = ctx.createBiquadFilter(); flt.type = "lowpass";
+      flt.frequency.value = 2100; flt.Q.value = 0.6;
+      flt.connect(out2);
+      voices.push(partial(ctx, t, f, "sawtooth", 0.8, 0.16, 0, flt));
+      voices.push(partial(ctx, t, f * 1.003, "sawtooth", 0.35, 0.16, 0, flt));
+      lfo = ctx.createOscillator(); lfo.frequency.value = 5.6;
+      lfoG = ctx.createGain();
+      lfoG.gain.setValueAtTime(0, t);
+      lfoG.gain.linearRampToValueAtTime(f * 0.008, t + 0.5);
+      lfo.connect(lfoG);
+      lfoG.connect(voices[0].osc.frequency);
+      lfoG.connect(voices[1].osc.frequency);
+      lfo.start(t);
+      voices.push({osc:lfo, gain:lfoG});
+    }
+    var stopped = false;
+    return { stop:function(){
+      if (stopped) return; stopped = true;
+      var now = ctx.currentTime;
+      try{
+        out2.gain.cancelScheduledValues(now);
+        out2.gain.setValueAtTime(Math.max(out2.gain.value, 0.0002), now);
+        out2.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      }catch(e){}
+      for (var k = 0; k < voices.length; k++){
+        try{ voices[k].osc.stop(now + 0.2); }catch(e2){}
+      }
+    }};
+  }
+
+  /* ---------- record / play own melody (kept, small) ---------- */
+  var recording = false, recStart = 0, melody = [];
+
+  /* ---------- learn mode ---------- */
+  var learn = null;      /* {song, step} */
+  var listening = false, listenTimer = null;
+  var starsEl = null;
+
+  function clearNext(){
+    var els = innerEl.getElementsByClassName("next"), i;
+    for (i = els.length - 1; i >= 0; i--)
+      els[i].className = els[i].className.replace(" next", "");
+  }
+  function scrollToKey(el){
+    var target = el.offsetLeft - keysEl.clientWidth / 2 + el.offsetWidth / 2;
+    if (target < 0) target = 0;
+    keysEl.scrollLeft = target;
+  }
+  function showStars(){
+    if (!starsEl || !learn) return;
+    var s = "", i, total = learn.song.notes.length;
+    for (i = 0; i < total; i++) s += (i < learn.step ? "★" : "☆");
+    starsEl.textContent = s;
+  }
+  function glowNext(){
+    clearNext();
+    if (!learn) return;
+    var item = byId[learn.song.notes[learn.step]];
+    if (item){
+      item.el.className += " next";
+      scrollToKey(item.el);
+    }
+    showStars();
+  }
+  function startLearn(song){
+    stopListen();
+    learn = {song:song, step:0};
+    celebrate.className = "";
+    buildSongBar();
+    glowNext();
+  }
+  function endLearn(){
+    stopListen();
+    learn = null;
+    clearNext();
+    celebrate.className = "";
+    buildSongBar();
+  }
+  function stopListen(){
+    if (listenTimer) clearTimeout(listenTimer);
+    listenTimer = null; listening = false;
+  }
+  function listen(){
+    if (!learn || listening) { stopListen(); glowNext(); return; }
+    ensureAudio();
+    listening = true;
+    clearNext();
+    var notes = learn.song.notes, step = 0;
+    function next(){
+      if (!listening) return;
+      if (step >= notes.length){ listening = false; glowNext(); return; }
+      var item = byId[notes[step]];
+      if (item){
+        scrollToKey(item.el);
+        flash(item.el);
+        var v = startNote(item.note.freq, 0.9);
+        if (v) (function(vv){ setTimeout(function(){ vv.stop(); }, 420); })(v);
+      }
+      step++;
+      listenTimer = setTimeout(next, 520);
+    }
+    next();
+  }
+  function celebrateDone(){
+    clearNext();
+    showStars();
+    celebrate.className = "show";
+    /* little arpeggio */
+    var seq = ["C4","E4","G4","C5"], i;
+    for (i = 0; i < seq.length; i++){
+      (function(id, delay){
+        setTimeout(function(){
+          var item = byId[id];
+          if (item){ flash(item.el); startNote(item.note.freq, 0.85); }
+        }, delay);
+      })(seq[i], i * 160);
+    }
+  }
+
+  function flash(el){
+    if (el.className.indexOf(" on") < 0) el.className += " on";
+    setTimeout(function(){ el.className = el.className.replace(" on", ""); }, 300);
+  }
+
+  function press(note, el, vel){
+    var voice = startNote(note.freq, vel || 0.9);
+    flash(el);
+    if (recording) melody.push({id:note.id, at:Date.now() - recStart});
+    if (learn && !listening && celebrate.className !== "show"){
+      if (note.id === learn.song.notes[learn.step]){
+        learn.step++;
+        if (learn.step >= learn.song.notes.length) celebrateDone();
+        else glowNext();
+      }
+      /* wrong key: just the soft sound, no punishment, glow stays */
+    }
+    return voice;
   }
 
   function bind(el, note){
-    var startX = 0, startY = 0;
+    var startX = 0, startY = 0, voice = null, down = false;
+    function velFromY(clientY){
+      var r = el.getBoundingClientRect();
+      var p = (clientY - r.top) / Math.max(r.height, 1);
+      if (p < 0) p = 0; if (p > 1) p = 1;
+      return 0.55 + p * 0.55; /* lower on key = louder */
+    }
+    function downAt(x, y){
+      down = true; startX = x; startY = y;
+      voice = press(note, el, velFromY(y));
+    }
+    function up(){
+      if (voice) voice.stop();
+      voice = null; down = false;
+    }
     el.addEventListener("touchstart", function(e){
       var t = e.touches[0];
-      startX = t.clientX; startY = t.clientY;
+      downAt(t.clientX, t.clientY);
+    }, false);
+    el.addEventListener("touchmove", function(e){
+      var t = e.touches[0];
+      if (down && Math.abs(t.clientX - startX) > 16) up(); /* swipe = scroll */
     }, false);
     el.addEventListener("touchend", function(e){
-      var t = e.changedTouches[0];
-      /* a tap plays; a sideways swipe scrolls the keyboard instead */
-      if (Math.abs(t.clientX - startX) < 12 && Math.abs(t.clientY - startY) < 12){
-        if (e.preventDefault) e.preventDefault();
-        press(note, el);
-      }
+      if (e.preventDefault) e.preventDefault();
+      up();
     }, false);
+    el.addEventListener("touchcancel", up, false);
     el.addEventListener("mousedown", function(e){
       if (e.preventDefault) e.preventDefault();
-      press(note, el);
+      downAt(e.clientX, e.clientY);
     }, false);
+    el.addEventListener("mouseup", up, false);
+    el.addEventListener("mouseleave", up, false);
   }
 
   var i, el, dot, name;
@@ -220,38 +505,119 @@
     byId[BLACK[i].id] = {note:BLACK[i], el:el};
     bind(el, BLACK[i]);
   }
-  /* start scrolled to the middle octave */
   setTimeout(function(){
     keysEl.scrollLeft = (keysEl.scrollWidth - keysEl.clientWidth) / 2;
   }, 50);
 
-  var toneBtn=document.getElementById("toneBtn"), recBtn=document.getElementById("recBtn"), playBtn=document.getElementById("playBtn");
-  toneBtn.addEventListener("click",function(){toneIdx=(toneIdx+1)%TONES.length;toneBtn.textContent=TONES[toneIdx].name;ensureAudio();play(523.25);},false);
-  recBtn.addEventListener("click",function(){recording=!recording;if(recording){melody=[];recStart=Date.now();recBtn.className="rec";recBtn.textContent="■ Стоп";}else{recBtn.className="";recBtn.textContent="● Запис";}},false);
-  playBtn.addEventListener("click",function(){if(!melody.length)return;ensureAudio();for(var j=0;j<melody.length;j++){(function(m){setTimeout(function(){var it=byId[m.id];if(it)press(it.note,it.el);},m.at);})(melody[j]);}},false);
-  var songTimer = null;
-  function stopSong(){
-    if (songTimer) clearTimeout(songTimer);
-    songTimer = null;
-    songBtn.className = "";
-    songBtn.textContent = "▶ Пісенька";
+  /* ---------- instrument chips + record/play ---------- */
+  var chipEls = [];
+  function buildInstRow(){
+    instRow.innerHTML = "";
+    chipEls = [];
+    var j, b;
+    for (j = 0; j < INSTRUMENTS.length; j++){
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "glass chip" + (j === instIdx ? " sel" : "");
+      b.textContent = INSTRUMENTS[j].label;
+      (function(idx){
+        b.addEventListener("click", function(){
+          instIdx = idx;
+          buildInstRow();
+          ensureAudio();
+          var v = startNote(523.25, 0.9);
+          if (v) setTimeout(function(){ v.stop(); }, 700);
+        }, false);
+      })(j);
+      instRow.appendChild(b);
+      chipEls.push(b);
+    }
+    var recBtn = document.createElement("button");
+    recBtn.type = "button"; recBtn.id = "recBtn";
+    recBtn.className = "glass mini" + (recording ? " rec" : "");
+    recBtn.textContent = recording ? "■" : "● Запис";
+    recBtn.addEventListener("click", function(){
+      recording = !recording;
+      if (recording){ melody = []; recStart = Date.now(); }
+      buildInstRow();
+    }, false);
+    instRow.appendChild(recBtn);
+    var playBtn = document.createElement("button");
+    playBtn.type = "button"; playBtn.id = "playBtn";
+    playBtn.className = "glass mini";
+    playBtn.textContent = "▶ Моя";
+    playBtn.addEventListener("click", function(){
+      if (!melody.length) return;
+      ensureAudio();
+      var j;
+      for (j = 0; j < melody.length; j++){
+        (function(m){
+          setTimeout(function(){
+            var it = byId[m.id];
+            if (it){
+              flash(it.el);
+              var v = startNote(it.note.freq, 0.9);
+              if (v) setTimeout(function(){ v.stop(); }, 420);
+            }
+          }, m.at);
+        })(melody[j]);
+      }
+    }, false);
+    instRow.appendChild(playBtn);
+  }
+  buildInstRow();
+
+  /* ---------- song bar ---------- */
+  function buildSongBar(){
+    songBar.innerHTML = "";
+    starsEl = null;
+    var j, b;
+    for (j = 0; j < SONGS.length; j++){
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "glass songChip" + (learn && learn.song === SONGS[j] ? " sel" : "");
+      b.textContent = SONGS[j].label;
+      (function(song){
+        b.addEventListener("click", function(){ ensureAudio(); startLearn(song); }, false);
+      })(SONGS[j]);
+      songBar.appendChild(b);
+    }
+    if (learn){
+      starsEl = document.createElement("span");
+      starsEl.id = "stars";
+      songBar.appendChild(starsEl);
+      var lb = document.createElement("button");
+      lb.type = "button"; lb.id = "listenBtn"; lb.className = "glass";
+      lb.textContent = "▶ Слухати";
+      lb.addEventListener("click", listen, false);
+      songBar.appendChild(lb);
+      var cb = document.createElement("button");
+      cb.type = "button"; cb.id = "closeLearn"; cb.className = "glass";
+      cb.textContent = "✕";
+      cb.addEventListener("click", endLearn, false);
+      songBar.appendChild(cb);
+      showStars();
+    }
   }
   songBtn.addEventListener("click", function(){
-    if (songTimer){ stopSong(); return; }
     ensureAudio();
-    songBtn.className = "playing";
-    songBtn.textContent = "■ Стоп";
-    var step = 0;
-    function next(){
-      if (step >= SONG.length){ stopSong(); return; }
-      var item = byId[SONG[step]];
-      if (item) press(item.note, item.el);
-      step++;
-      /* longer pause at the end of each phrase */
-      var wait = (step === 7 || step === SONG.length) ? 900 : 480;
-      songTimer = setTimeout(next, wait);
+    if (songBar.className === "show"){
+      songBar.className = "";
+      songBtn.className = "glass";
+      endLearn();
+    } else {
+      songBar.className = "show";
+      songBtn.className = "glass open";
+      buildSongBar();
     }
-    next();
+  }, false);
+
+  document.getElementById("againBtn").addEventListener("click", function(){
+    if (learn) startLearn(learn.song);
+  }, false);
+  document.getElementById("doneBtn").addEventListener("click", function(){
+    celebrate.className = "";
+    endLearn();
   }, false);
 })();
 </script>
