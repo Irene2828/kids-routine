@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Піаніно 🎹</title>
+<title>Піаніно</title>
 <style>
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;}
   html,body{height:100%;}
@@ -112,22 +112,25 @@
     .songChip{font-size:15px; padding:10px 12px; margin:0 3px;}
     #stars{display:none;}
   }
+  .chip.sel .wico{stroke:#1c1c22;}
+  .wico{width:1.2em;height:1.2em;vertical-align:-.26em;}
+  #celebrate .big .wico{width:58px;height:58px;margin:0 4px;}
 </style>
 </head>
 <body>
   <div id="top">
     <div id="leftTop">
       <button id="backBtn" class="glass" type="button" onclick="location.href='index.html'">← Назад</button>
-      <div id="title">Піаніно 🎹</div>
+      <div id="title">Піаніно <svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="6" width="16.8" height="12.4" rx="2.4" fill="rgba(255,255,255,.14)"/><path d="M8.4 6v12.4M12 6v12.4M15.6 6v12.4"/><path d="M6.9 6v6.4M10.5 6v6.4M13.7 6v6.4M17.2 6v6.4" stroke-width="2.6"/></svg></div>
     </div>
-    <button id="songBtn" class="glass" type="button">🎵 Пісенька</button>
+    <button id="songBtn" class="glass" type="button"><svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 18.2V6.4l9-2v11.4"/><circle cx="6.8" cy="18.2" r="2.6" fill="rgba(255,255,255,.14)"/><circle cx="15.8" cy="15.8" r="2.6" fill="rgba(255,255,255,.14)"/></svg> Пісенька</button>
   </div>
   <div id="instRow"></div>
   <div id="songBar"></div>
   <div id="keys"><div id="keysInner"></div></div>
   <div id="celebrate">
-    <div class="big">⭐⭐⭐</div>
-    <div class="word">Молодець! 🎉</div>
+    <div class="big"><svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.2 4.8 5.2.6-3.9 3.6 1.1 5.1L12 15.4l-4.6 2.7 1.1-5.1L4.6 9.4l5.2-.6z" fill="rgba(255,255,255,.14)"/></svg><svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.2 4.8 5.2.6-3.9 3.6 1.1 5.1L12 15.4l-4.6 2.7 1.1-5.1L4.6 9.4l5.2-.6z" fill="rgba(255,255,255,.14)"/></svg><svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.2 4.8 5.2.6-3.9 3.6 1.1 5.1L12 15.4l-4.6 2.7 1.1-5.1L4.6 9.4l5.2-.6z" fill="rgba(255,255,255,.14)"/></svg></div>
+    <div class="word">Молодець!</div>
     <button id="againBtn" class="glass" type="button">↻ Ще раз</button>
     <button id="doneBtn" class="glass" type="button">✓ Готово</button>
   </div>
@@ -155,10 +158,10 @@
   WHITE.push({id:"C6", name:"До", freq:freq(84), color:COLORS[0]});
 
   var SONGS = [
-    {label:"⭐ Зірочка", notes:["C4","C4","G4","G4","A4","A4","G4","F4","F4","E4","E4","D4","D4","C4"]},
-    {label:"🐑 Ягня", notes:["E4","D4","C4","D4","E4","E4","E4","D4","D4","D4","E4","G4","G4"]},
-    {label:"🍞 Булочки", notes:["E4","D4","C4","E4","D4","C4","C4","C4","C4","C4","D4","D4","D4","D4","E4","D4","C4"]},
-    {label:"🎼 Ода радості", notes:["E4","E4","F4","G4","G4","F4","E4","D4","C4","C4","D4","E4","E4","D4","D4"]}
+    {label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.2 4.8 5.2.6-3.9 3.6 1.1 5.1L12 15.4l-4.6 2.7 1.1-5.1L4.6 9.4l5.2-.6z" fill="rgba(255,255,255,.14)"/></svg> Зірочка', notes:["C4","C4","G4","G4","A4","A4","G4","F4","F4","E4","E4","D4","D4","C4"]},
+    {label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="10" r="4.6" fill="rgba(255,255,255,.14)"/><circle cx="6.4" cy="13.4" r="3.4" fill="rgba(255,255,255,.14)"/><circle cx="12" cy="14" r="3.6" fill="rgba(255,255,255,.14)"/><ellipse cx="17.4" cy="11" rx="2.8" ry="3.4"/><circle cx="16.8" cy="10.4" r=".4" fill="#fff"/><path d="M8 17.6v2.8M13 17.8v2.6"/></svg> Ягня', notes:["E4","D4","C4","D4","E4","E4","E4","D4","D4","D4","E4","G4","G4"]},
+    {label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 10.4a4.6 4.6 0 0 1 1.4-8.8c2.6-1 6.2-1 8.8 0a4.6 4.6 0 0 1 1 8.8v8H6.4z" fill="rgba(255,255,255,.14)"/><path d="M9.4 7.4l1.8 1.8M13.4 7.4l1.8 1.8"/></svg> Булочки', notes:["E4","D4","C4","E4","D4","C4","C4","C4","C4","C4","D4","D4","D4","D4","E4","D4","C4"]},
+    {label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 18.2V6.4l9-2v11.4"/><circle cx="6.8" cy="18.2" r="2.6" fill="rgba(255,255,255,.14)"/><circle cx="15.8" cy="15.8" r="2.6" fill="rgba(255,255,255,.14)"/></svg> Ода радості', notes:["E4","E4","F4","G4","G4","F4","E4","D4","C4","C4","D4","E4","E4","D4","D4"]}
   ];
 
   var keysEl = document.getElementById("keys");
@@ -196,11 +199,11 @@
 
   /* ---------- instruments (WebAudio synthesis, no files) ---------- */
   var INSTRUMENTS = [
-    {id:"piano",    label:"🎹 Піано"},
-    {id:"recorder", label:"🎵 Сопілка"},
-    {id:"guitar",   label:"🎸 Гітара"},
-    {id:"xylo",     label:"🔔 Ксилофон"},
-    {id:"violin",   label:"🎻 Скрипка"}
+    {id:"piano",    label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="6" width="16.8" height="12.4" rx="2.4" fill="rgba(255,255,255,.14)"/><path d="M8.4 6v12.4M12 6v12.4M15.6 6v12.4"/><path d="M6.9 6v6.4M10.5 6v6.4M13.7 6v6.4M17.2 6v6.4" stroke-width="2.6"/></svg> Піано'},
+    {id:"recorder", label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 3.4l6 6-8.8 8.8-4.6.6.6-4.6z" fill="rgba(255,255,255,.14)"/><path d="M12.8 5.2l6 6"/><circle cx="13.4" cy="10.6" r=".5" fill="#fff"/><circle cx="11.6" cy="12.4" r=".5" fill="#fff"/><circle cx="9.8" cy="14.2" r=".5" fill="#fff"/></svg> Сопілка'},
+    {id:"guitar",   label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="15" r="5.6" fill="rgba(255,255,255,.14)"/><circle cx="9" cy="15" r="2.2"/><path d="M13 11l6.4-6.4M16.6 4.2l3.2 3.2M18.2 3l2.8 2.8"/></svg> Гітара'},
+    {id:"xylo",     label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.4h14M6.4 10.4h11.2M7.8 14.4h8.4M9.2 18.4h5.6" stroke-width="2.6"/><path d="M17.8 3.4l-3.4 5M20.6 6.2l-3.4 5"/></svg> Ксилофон'},
+    {id:"violin",   label:'<svg class="wico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 20.4c-3 0-5.2-2-5.2-4.6 0-1.8 1-2.8 1-4.2 0-1.6 1.2-2.8 3-2.8.6 0 1.2.2 1.8.6L17 3l3 3-6.6 6.6c.4.6.6 1.2.6 1.8 0 1.8-1.2 3-2.8 3-1.4 0-2.4 1-4.2 1z" fill="rgba(255,255,255,.14)"/><circle cx="9.4" cy="15.4" r="1.6"/></svg> Скрипка'}
   ];
   var instIdx = 0;
   var ksCache = {};
@@ -519,7 +522,7 @@
       b = document.createElement("button");
       b.type = "button";
       b.className = "glass chip" + (j === instIdx ? " sel" : "");
-      b.textContent = INSTRUMENTS[j].label;
+      b.innerHTML = INSTRUMENTS[j].label;
       (function(idx){
         b.addEventListener("click", function(){
           instIdx = idx;
@@ -576,7 +579,7 @@
       b = document.createElement("button");
       b.type = "button";
       b.className = "glass songChip" + (learn && learn.song === SONGS[j] ? " sel" : "");
-      b.textContent = SONGS[j].label;
+      b.innerHTML = SONGS[j].label;
       (function(song){
         b.addEventListener("click", function(){ ensureAudio(); startLearn(song); }, false);
       })(SONGS[j]);
